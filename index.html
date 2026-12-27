@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pdf-rafi — Remove, Replace, Swap &amp; Insert PDF Pages</title>
+  <meta name="description" content="Client-side tool to remove, replace, swap (two-way), and insert page ranges between PDF 1 and PDF 2. Zero uploads, 100% private." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous"></script>
+  <style>
+    .thumb-card { transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, opacity 0.2s ease; }
+    .thumb-card:active { transform: scale(0.97); }
+    .tab-btn.active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .tab-btn:not(.active) { background-color: #ffffff; color: #334155; border-color: #e2e8f0; }
+    .dimmed { opacity: 0.42; pointer-events: none; filter: grayscale(0.4); }
+    .insert-after-marker { position: relative; }
+    .insert-after-marker::after {
+      content: '+';
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      background: #10b981;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(16,185,129,0.45);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased pb-16">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">PR</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight tracking-tight">pdf-rafi</h1>
+          <p class="text-[11px] text-slate-500 leading-none">100% private &middot; Runs in your browser</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="sampleBtn" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">
+          Try with Sample PDFs
+        </button>
+        <button id="resetAllBtn" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hidden">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Error / Notice Banner -->
+    <div id="statusBanner" class="hidden rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3">
+      <span id="statusBannerText"></span>
+      <button id="closeBannerBtn" type="button" class="text-xs font-bold opacity-60 hover:opacity-100">&times;</button>
+    </div>
+
+    <!-- Step 1: Upload PDF 1 & PDF 2 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <label class="block bg-white border-2 border-dashed border-slate-300 hover:border-slate-400 rounded-xl p-4 cursor-pointer transition">
+        <input id="pdf1Input" type="file" accept="application/pdf" class="hidden" />
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-800 mb-1">PDF 1</span>
+            <p id="pdf1Meta" class="text-sm font-medium text-slate-700">Tap to upload PDF 1</p>
+            <p class="text-xs text-slate-400">Target document</p>
+          </div>
+          <svg class="w-6 h-6 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+        </div>
+      </label>
+
+      <label class="block bg-white border-2 border-dashed border-slate-300 hover:border-slate-400 rounded-xl p-4 cursor-pointer transition">
+        <input id="pdf2Input" type="file" accept="application/pdf" class="hidden" />
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 mb-1">PDF 2</span>
+            <p id="pdf2Meta" class="text-sm font-medium text-slate-700">Tap to upload PDF 2</p>
+            <p class="text-xs text-slate-400">Source / trade document</p>
+          </div>
+          <svg class="w-6 h-6 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2"/></svg>
+        </div>
+      </label>
+    </section>
+
+    <!-- 4 Tabbed Modes -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+        <button type="button" data-tab="remove" class="tab-btn active rounded-xl border px-3 py-2.5 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm">Remove</span>
+            <span id="badge-remove" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-white/20">0</span>
+          </div>
+          <div class="text-[10px] opacity-80 mt-0.5 font-mono">PDF 1 [4] &rarr; &times;</div>
+        </button>
+
+        <button type="button" data-tab="replace" class="tab-btn rounded-xl border px-3 py-2.5 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm">Replace</span>
+            <span id="badge-replace" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+          </div>
+          <div class="text-[10px] opacity-80 mt-0.5 font-mono">PDF 2 [3] &rarr; PDF 1 [4]</div>
+        </button>
+
+        <button type="button" data-tab="swap" class="tab-btn rounded-xl border px-3 py-2.5 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm">Swap</span>
+            <span id="badge-swap" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+          </div>
+          <div class="text-[10px] opacity-80 mt-0.5 font-mono">PDF 1 [5] &#8644; PDF 2 [7]</div>
+        </button>
+
+        <button type="button" data-tab="insert" class="tab-btn rounded-xl border px-3 py-2.5 text-left transition">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sm">Insert</span>
+            <span id="badge-insert" class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">0</span>
+          </div>
+          <div class="text-[10px] opacity-80 mt-0.5 font-mono">[4] | PDF 2 [5-10] | [5]</div>
+        </button>
+      </div>
+
+      <!-- Tab Content Panels -->
+      <div id="tabHint" class="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2"></div>
+
+      <!-- Remove Form -->
+      <div id="panel-remove" class="space-y-2">
+        <p class="text-xs text-slate-500">Tap pages directly in <strong>PDF 1</strong> below, or type page numbers:</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="removeInput" type="text" placeholder="e.g. 2, 5, 9" class="flex-1 min-w-[160px] text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+          <button id="addRemoveBtn" type="button" class="text-sm font-semibold bg-slate-900 text-white px-4 py-2 rounded-lg hover:bg-slate-800">Add</button>
+        </div>
+      </div>
+
+      <!-- Replace Form -->
+      <div id="panel-replace" class="hidden space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="text-slate-600">Replace <strong>PDF 1</strong> page</span>
+          <input id="replaceP1" type="number" min="1" placeholder="4" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <span class="text-slate-600">with <strong>PDF 2</strong> page</span>
+          <input id="replaceP2" type="number" min="1" placeholder="3" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <button id="addReplaceBtn" type="button" class="font-semibold bg-slate-900 text-white px-4 py-1.5 rounded-lg hover:bg-slate-800">Add</button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="replaceCutCheck" type="checkbox" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+          Also remove these pages from PDF 2
+        </label>
+      </div>
+
+      <!-- Swap Form -->
+      <div id="panel-swap" class="hidden space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="text-slate-600">Trade <strong>PDF 1</strong> page</span>
+          <input id="swapP1" type="number" min="1" placeholder="5" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <span class="text-slate-500 font-bold">&#8644;</span>
+          <span class="text-slate-600"><strong>PDF 2</strong> page</span>
+          <input id="swapP2" type="number" min="1" placeholder="7" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <button id="addSwapBtn" type="button" class="font-semibold bg-slate-900 text-white px-4 py-1.5 rounded-lg hover:bg-slate-800">Add</button>
+        </div>
+      </div>
+
+      <!-- Insert Form -->
+      <div id="panel-insert" class="hidden space-y-2.5">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="text-slate-600">Insert <strong>PDF 2</strong> pages</span>
+          <input id="insertFrom" type="number" min="1" placeholder="5" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <span class="text-slate-500">to</span>
+          <input id="insertTo" type="number" min="1" placeholder="10" class="w-16 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <span class="text-slate-600">after <strong>PDF 1</strong> page</span>
+          <input id="insertAfter" type="number" min="0" placeholder="0=start" class="w-20 border border-slate-300 rounded-lg px-2 py-1.5 text-center" />
+          <button id="addInsertBtn" type="button" class="font-semibold bg-slate-900 text-white px-4 py-1.5 rounded-lg hover:bg-slate-800">Add</button>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input id="insertCutCheck" type="checkbox" class="rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+          Also remove these pages from PDF 2
+        </label>
+      </div>
+
+      <!-- Active Rules Chips -->
+      <div id="chipsWrapper" class="hidden pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Rules</span>
+          <button id="clearRulesBtn" type="button" class="text-[11px] font-medium text-rose-600 hover:underline">Clear all</button>
+        </div>
+        <div id="chipsContainer" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Validation Messages -->
+      <div id="validationBox" class="hidden rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800 space-y-1"></div>
+    </section>
+
+    <!-- Mode-Driven Visual Thumbnails -->
+    <section id="thumbsSection" class="hidden space-y-4">
+      <div id="pdf1ThumbWrap" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 transition">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-blue-900">PDF 1 Pages</h2>
+          <span id="pdf1StepLabel" class="text-[11px] font-medium text-slate-500"></span>
+        </div>
+        <div id="pdf1Grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5"></div>
+      </div>
+
+      <div id="pdf2ThumbWrap" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 transition">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-emerald-900">PDF 2 Pages</h2>
+          <span id="pdf2StepLabel" class="text-[11px] font-medium text-slate-500"></span>
+        </div>
+        <div id="pdf2Grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- Preview & Generate -->
+    <section id="previewSection" class="hidden bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-bold text-sm">Preview</h2>
+        <div class="flex items-center gap-2 text-[10px] font-medium text-slate-500">
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800">From PDF 1</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">From PDF 2</span>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">Swapped</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <p id="out1Title" class="text-xs font-semibold text-slate-700 mb-1.5">Updated PDF 1</p>
+          <div id="out1Strip" class="flex gap-2 overflow-x-auto pb-2 no-scrollbar"></div>
+        </div>
+        <div>
+          <p id="out2Title" class="text-xs font-semibold text-slate-700 mb-1.5">Remaining PDF 2</p>
+          <div id="out2Strip" class="flex gap-2 overflow-x-auto pb-2 no-scrollbar"></div>
+        </div>
+      </div>
+
+      <button id="generateBtn" type="button" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+        Create PDFs
+      </button>
+
+      <div id="downloadArea" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2"></div>
+    </section>
+
+  </main>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const state = {
+      activeTab: 'remove',
+      doc1Bytes: null,
+      doc2Bytes: null,
+      doc1Name: 'pdf1.pdf',
+      doc2Name: 'pdf2.pdf',
+      doc1Pages: 0,
+      doc2Pages: 0,
+      doc1Thumbs: [],
+      doc2Thumbs: [],
+      removes: [],       // [p1, ...]
+      replaces: [],      // [{p1, p2, cut}]
+      swaps: [],         // [{p1, p2}]
+      inserts: [],       // [{from, to, after, cut}]
+      pendingP1: null,   // visual two-step selection
+      errors: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showBanner(msg, type = 'error') {
+      const banner = $('statusBanner');
+      const text = $('statusBannerText');
+      text.textContent = msg;
+      banner.className = 'rounded-xl border px-4 py-3 text-sm flex items-start justify-between gap-3 ' +
+        (type === 'error'
+          ? 'bg-rose-50 border-rose-200 text-rose-800'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-800');
+      banner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      $('statusBanner').classList.add('hidden');
+    }
+
+    function sanitizeFilename(name) {
+      return String(name || 'document.pdf')
+        .replace(/[\/\:*?"<>|]/g, '_')
+        .replace(/\.pdf$/i, '')
+        .trim() || 'document';
+    }
+
+    // --- PDF.js Thumbnail Renderer (Security + Memory Patched) ---
+    async function renderThumbnails(uint8Array) {
+      const thumbs = [];
+      const loadingTask = pdfjsLib.getDocument({
+        data: uint8Array.slice(),
+        isEvalSupported: false // Mitigates CVE-2024-4367
+      });
+      const pdf = await loadingTask.promise;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 0.35 });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+
+        await page.render({ canvasContext: ctx, viewport }).promise;
+        // JPEG 0.7 significantly cuts mobile RAM usage compared to PNG
+        thumbs.push(canvas.toDataURL('image/jpeg', 0.7));
+      }
+      return thumbs;
+    }
+
+    async function loadPdfFile(slot, file) {
+      if (!file) return;
+      hideBanner();
+      try {
+        const buf = await file.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let pdfDoc;
+        try {
+          pdfDoc = await PDFLib.PDFDocument.load(bytes);
+        } catch (err) {
+          if (/encrypted|password/i.test(String(err.message || err))) {
+            showBanner('Password-protected PDFs are not supported yet. Please unlock the PDF first.');
+          } else {
+            showBanner('Could not read ' + file.name + '. Please make sure it is a valid PDF.');
+          }
+          return;
+        }
+        const count = pdfDoc.getPageCount();
+        const thumbs = await renderThumbnails(bytes);
+
+        if (slot === 1) {
+          state.doc1Bytes = bytes;
+          state.doc1Name = file.name;
+          state.doc1Pages = count;
+          state.doc1Thumbs = thumbs;
+          $('pdf1Meta').textContent = file.name + ' (' + count + ' pages)';
+        } else {
+          state.doc2Bytes = bytes;
+          state.doc2Name = file.name;
+          state.doc2Pages = count;
+          state.doc2Thumbs = thumbs;
+          $('pdf2Meta').textContent = file.name + ' (' + count + ' pages)';
+        }
+        state.pendingP1 = null;
+        $('resetAllBtn').classList.remove('hidden');
+        renderAll();
+      } catch (e) {
+        showBanner('Failed to process ' + file.name + ': ' + (e.message || e));
+      }
+    }
+
+    // --- Sample PDF Generator ---
+    async function createSamplePdf(label, colorRgb, pageCount) {
+      const doc = await PDFLib.PDFDocument.create();
+      const font = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+      for (let i = 1; i <= pageCount; i++) {
+        const page = doc.addPage([300, 400]);
+        page.drawRectangle({ x: 16, y: 16, width: 268, height: 368, borderColor: PDFLib.rgb(...colorRgb), borderWidth: 3 });
+        page.drawText(label, { x: 40, y: 310, size: 28, font, color: PDFLib.rgb(...colorRgb) });
+        page.drawText('Page ' + i, { x: 40, y: 200, size: 42, font, color: PDFLib.rgb(0.15, 0.2, 0.28) });
+      }
+      return await doc.save();
+    }
+
+    async function loadSamples() {
+      hideBanner();
+      const b1 = await createSamplePdf('PDF 1', [0.12, 0.35, 0.75], 6);
+      const b2 = await createSamplePdf('PDF 2', [0.05, 0.58, 0.42], 6);
+      state.doc1Bytes = b1; state.doc1Name = 'Sample_PDF_1.pdf'; state.doc1Pages = 6; state.doc1Thumbs = await renderThumbnails(b1);
+      state.doc2Bytes = b2; state.doc2Name = 'Sample_PDF_2.pdf'; state.doc2Pages = 6; state.doc2Thumbs = await renderThumbnails(b2);
+      $('pdf1Meta').textContent = 'Sample_PDF_1.pdf (6 pages)';
+      $('pdf2Meta').textContent = 'Sample_PDF_2.pdf (6 pages)';
+      $('resetAllBtn').classList.remove('hidden');
+      renderAll();
+    }
+
+    // --- Validation ---
+    function validateRules() {
+      const errs = [];
+      const max1 = state.doc1Pages || 9999;
+      const max2 = state.doc2Pages || 9999;
+
+      const touchedP1 = new Set();
+      state.removes.forEach((p) => {
+        if (p < 1 || p > max1) errs.push('Remove: PDF 1 page ' + p + ' is out of range.');
+        touchedP1.add(p);
+      });
+      state.replaces.forEach((r) => {
+        if (r.p1 < 1 || r.p1 > max1) errs.push('Replace: PDF 1 page ' + r.p1 + ' is out of range.');
+        if (r.p2 < 1 || r.p2 > max2) errs.push('Replace: PDF 2 page ' + r.p2 + ' is out of range.');
+        if (touchedP1.has(r.p1)) errs.push('PDF 1 page ' + r.p1 + ' is used in more than one rule.');
+        touchedP1.add(r.p1);
+      });
+      state.swaps.forEach((s) => {
+        if (s.p1 < 1 || s.p1 > max1) errs.push('Swap: PDF 1 page ' + s.p1 + ' is out of range.');
+        if (s.p2 < 1 || s.p2 > max2) errs.push('Swap: PDF 2 page ' + s.p2 + ' is out of range.');
+        if (touchedP1.has(s.p1)) errs.push('PDF 1 page ' + s.p1 + ' is used in more than one rule.');
+        touchedP1.add(s.p1);
+      });
+      state.inserts.forEach((ins) => {
+        if (ins.from < 1 || ins.to > max2 || ins.from > ins.to) errs.push('Insert: PDF 2 range ' + ins.from + '-' + ins.to + ' is invalid.');
+        if (ins.after < 0 || ins.after > max1) errs.push('Insert: "after PDF 1 page ' + ins.after + '" is out of range.');
+      });
+
+      state.errors = errs;
+      const box = $('validationBox');
+      box.textContent = '';
+      if (errs.length) {
+        errs.forEach((e) => {
+          const p = document.createElement('p');
+          p.textContent = '• ' + e;
+          box.appendChild(p);
+        });
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+      $('generateBtn').disabled = errs.length > 0 || (!state.doc1Bytes && !state.doc2Bytes);
+      $('generateBtn').classList.toggle('opacity-50', $('generateBtn').disabled);
+    }
+
+    // --- Compute Output Plans ---
+    function computeOutputs() {
+      const out1 = []; // { source: 1|2, page: 1-based, kind: 'keep'|'replace'|'swap'|'insert' }
+      const out2 = [];
+      const removeSet = new Set(state.removes);
+      const replaceMap = new Map(state.replaces.map((r) => [r.p1, r]));
+      const swapMap1 = new Map(state.swaps.map((s) => [s.p1, s]));
+      const swapMap2 = new Map(state.swaps.map((s) => [s.p2, s]));
+      const cutFrom2 = new Set();
+
+      state.replaces.forEach((r) => { if (r.cut) cutFrom2.add(r.p2); });
+      state.inserts.forEach((ins) => {
+        if (ins.cut) {
+          for (let p = ins.from; p <= ins.to; p++) cutFrom2.add(p);
+        }
+      });
+
+      // Inserts after page 0 (start of PDF 1)
+      state.inserts.filter((i) => i.after === 0).forEach((ins) => {
+        for (let p = ins.from; p <= ins.to; p++) out1.push({ source: 2, page: p, kind: 'insert' });
+      });
+
+      for (let p = 1; p <= state.doc1Pages; p++) {
+        if (removeSet.has(p)) {
+          // omitted
+        } else if (replaceMap.has(p)) {
+          out1.push({ source: 2, page: replaceMap.get(p).p2, kind: 'replace' });
+        } else if (swapMap1.has(p)) {
+          out1.push({ source: 2, page: swapMap1.get(p).p2, kind: 'swap' });
+        } else {
+          out1.push({ source: 1, page: p, kind: 'keep' });
+        }
+
+        state.inserts.filter((i) => i.after === p).forEach((ins) => {
+          for (let q = ins.from; q <= ins.to; q++) out1.push({ source: 2, page: q, kind: 'insert' });
+        });
+      }
+
+      for (let p = 1; p <= state.doc2Pages; p++) {
+        if (swapMap2.has(p)) {
+          out2.push({ source: 1, page: swapMap2.get(p).p1, kind: 'swap' });
+        } else if (!cutFrom2.has(p)) {
+          out2.push({ source: 2, page: p, kind: 'keep' });
+        }
+      }
+
+      return { out1, out2 };
+    }
+
+    // --- UI Rendering ---
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('active', isActive);
+        const badge = btn.querySelector('span[id^="badge-"]');
+        if (badge) {
+          badge.className = 'text-[11px] font-bold px-1.5 py-0.5 rounded-full ' +
+            (isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600');
+        }
+      });
+
+      $('badge-remove').textContent = state.removes.length;
+      $('badge-replace').textContent = state.replaces.length;
+      $('badge-swap').textContent = state.swaps.length;
+      $('badge-insert').textContent = state.inserts.length;
+
+      ['remove', 'replace', 'swap', 'insert'].forEach((t) => {
+        $('panel-' + t).classList.toggle('hidden', t !== state.activeTab);
+      });
+
+      const hints = {
+        remove: 'Delete pages from PDF 1. Tap any PDF 1 thumbnail below to toggle removal.',
+        replace: 'Put a page from PDF 2 over a page in PDF 1. (One-way: PDF 1 loses its old page.)',
+        swap: 'Trade a page from PDF 1 with a page from PDF 2. (Two-way: both files keep their length.)',
+        insert: 'Slide pages from PDF 2 into PDF 1 without deleting anything from PDF 1.'
+      };
+      $('tabHint').textContent = hints[state.activeTab];
+    }
+
+    function renderChips() {
+      const container = $('chipsContainer');
+      container.textContent = '';
+      const addChip = (label, colorClass, onRemove) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ' + colorClass;
+        chip.textContent = label + ' ';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'font-bold opacity-60 hover:opacity-100';
+        btn.textContent = '×';
+        btn.addEventListener('click', onRemove);
+        chip.appendChild(btn);
+        container.appendChild(chip);
+      };
+
+      state.removes.forEach((p, idx) => {
+        addChip('Remove PDF 1 P' + p, 'bg-rose-100 text-rose-800', () => { state.removes.splice(idx, 1); renderAll(); });
+      });
+      state.replaces.forEach((r, idx) => {
+        addChip('Replace PDF 1 P' + r.p1 + ' ← PDF 2 P' + r.p2 + (r.cut ? ' (cut)' : ''), 'bg-blue-100 text-blue-800', () => { state.replaces.splice(idx, 1); renderAll(); });
+      });
+      state.swaps.forEach((s, idx) => {
+        addChip('Swap PDF 1 P' + s.p1 + ' ⇄ PDF 2 P' + s.p2, 'bg-amber-100 text-amber-800', () => { state.swaps.splice(idx, 1); renderAll(); });
+      });
+      state.inserts.forEach((ins, idx) => {
+        addChip('Insert PDF 2 P' + ins.from + '–' + ins.to + ' after PDF 1 P' + ins.after + (ins.cut ? ' (cut)' : ''), 'bg-emerald-100 text-emerald-800', () => { state.inserts.splice(idx, 1); renderAll(); });
+      });
+
+      const hasAny = state.removes.length + state.replaces.length + state.swaps.length + state.inserts.length > 0;
+      $('chipsWrapper').classList.toggle('hidden', !hasAny);
+    }
+
+    function renderThumbGrids() {
+      const hasAnyDoc = state.doc1Thumbs.length > 0 || state.doc2Thumbs.length > 0;
+      $('thumbsSection').classList.toggle('hidden', !hasAnyDoc);
+      if (!hasAnyDoc) return;
+
+      const t = state.activeTab;
+      $('pdf1ThumbWrap').classList.toggle('hidden', state.doc1Thumbs.length === 0);
+      $('pdf2ThumbWrap').classList.toggle('hidden', state.doc2Thumbs.length === 0);
+
+      // Mode-driven dimming & guidance
+      $('pdf2ThumbWrap').classList.toggle('dimmed', t === 'remove');
+      if (t === 'remove') {
+        $('pdf1StepLabel').textContent = 'Tap to remove/restore';
+        $('pdf2StepLabel').textContent = 'Not used in Remove mode';
+      } else if (t === 'replace' || t === 'swap') {
+        $('pdf1StepLabel').textContent = state.pendingP1 ? 'Selected P' + state.pendingP1 + ' — now tap PDF 2' : 'Step 1: Tap PDF 1 page';
+        $('pdf2StepLabel').textContent = state.pendingP1 ? 'Step 2: Tap PDF 2 page' : 'Waiting for Step 1...';
+      } else {
+        $('pdf1StepLabel').textContent = 'Tap page to insert after';
+        $('pdf2StepLabel').textContent = 'Highlighted = selected range';
+      }
+
+      const removeSet = new Set(state.removes);
+      const replaceMap1 = new Map(state.replaces.map((r) => [r.p1, r]));
+      const swapMap1 = new Map(state.swaps.map((s) => [s.p1, s]));
+      const insertAfterSet = new Set(state.inserts.map((i) => i.after));
+
+      const g1 = $('pdf1Grid');
+      g1.textContent = '';
+      state.doc1Thumbs.forEach((src, i) => {
+        const p = i + 1;
+        const card = document.createElement('button');
+        card.type = 'button';
+        let ring = 'border-slate-200 hover:border-blue-400';
+        let badgeText = '';
+        if (removeSet.has(p)) { ring = 'border-rose-500 ring-2 ring-rose-200 opacity-60'; badgeText = 'DEL'; }
+        else if (replaceMap1.has(p)) { ring = 'border-blue-500 ring-2 ring-blue-200'; badgeText = 'RPL'; }
+        else if (swapMap1.has(p)) { ring = 'border-amber-500 ring-2 ring-amber-200'; badgeText = 'SWP'; }
+        else if (state.pendingP1 === p) { ring = 'border-slate-900 ring-2 ring-slate-400'; badgeText = '...'; }
+
+        card.className = 'thumb-card relative rounded-lg border-2 bg-white p-1 text-center ' + ring + (insertAfterSet.has(p) ? ' insert-after-marker' : '');
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'PDF 1 page ' + p;
+        img.className = 'w-full h-auto rounded object-contain bg-slate-50';
+        const lbl = document.createElement('div');
+        lbl.className = 'text-[10px] font-semibold text-slate-600 mt-1';
+        lbl.textContent = 'P' + p;
+        card.appendChild(img);
+        card.appendChild(lbl);
+        if (badgeText) {
+          const b = document.createElement('span');
+          b.className = 'absolute top-1.5 right-1.5 text-[9px] font-bold px-1 rounded bg-slate-900 text-white';
+          b.textContent = badgeText;
+          card.appendChild(b);
+        }
+        card.addEventListener('click', () => onThumbClick(1, p));
+        g1.appendChild(card);
+      });
+
+      const insFrom = parseInt($('insertFrom').value, 10);
+      const insTo = parseInt($('insertTo').value, 10);
+      const g2 = $('pdf2Grid');
+      g2.textContent = '';
+      state.doc2Thumbs.forEach((src, i) => {
+        const p = i + 1;
+        const card = document.createElement('button');
+        card.type = 'button';
+        let ring = 'border-slate-200 hover:border-emerald-400';
+        if (t === 'insert' && !isNaN(insFrom) && !isNaN(insTo) && p >= insFrom && p <= insTo) {
+          ring = 'border-emerald-500 ring-2 ring-emerald-200';
+        }
+        card.className = 'thumb-card relative rounded-lg border-2 bg-white p-1 text-center ' + ring;
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'PDF 2 page ' + p;
+        img.className = 'w-full h-auto rounded object-contain bg-slate-50';
+        const lbl = document.createElement('div');
+        lbl.className = 'text-[10px] font-semibold text-slate-600 mt-1';
+        lbl.textContent = 'P' + p;
+        card.appendChild(img);
+        card.appendChild(lbl);
+        card.addEventListener('click', () => onThumbClick(2, p));
+        g2.appendChild(card);
+      });
+    }
+
+    function onThumbClick(docNum, pageNum) {
+      const t = state.activeTab;
+      if (t === 'remove' && docNum === 1) {
+        const idx = state.removes.indexOf(pageNum);
+        if (idx >= 0) state.removes.splice(idx, 1);
+        else state.removes.push(pageNum);
+        state.removes.sort((a, b) => a - b);
+        renderAll();
+      } else if (t === 'replace' || t === 'swap') {
+        if (docNum === 1) {
+          state.pendingP1 = pageNum;
+          if (t === 'replace') $('replaceP1').value = pageNum;
+          else $('swapP1').value = pageNum;
+          renderThumbGrids();
+        } else if (docNum === 2 && state.pendingP1) {
+          if (t === 'replace') {
+            state.replaces.push({ p1: state.pendingP1, p2: pageNum, cut: $('replaceCutCheck').checked });
+          } else {
+            state.swaps.push({ p1: state.pendingP1, p2: pageNum });
+          }
+          state.pendingP1 = null;
+          renderAll();
+        }
+      } else if (t === 'insert' && docNum === 1) {
+        $('insertAfter').value = pageNum;
+      }
+    }
+
+    function renderPreview() {
+      const hasDoc = state.doc1Bytes || state.doc2Bytes;
+      $('previewSection').classList.toggle('hidden', !hasDoc);
+      if (!hasDoc) return;
+
+      const { out1, out2 } = computeOutputs();
+      $('out1Title').textContent = 'Updated PDF 1 (' + out1.length + ' pages)';
+      $('out2Title').textContent = 'Remaining PDF 2 (' + out2.length + ' pages)';
+
+      const fillStrip = (el, items) => {
+        el.textContent = '';
+        if (!items.length) {
+          const empty = document.createElement('span');
+          empty.className = 'text-xs text-slate-400 italic';
+          empty.textContent = 'No pages';
+          el.appendChild(empty);
+          return;
+        }
+        items.forEach((item) => {
+          const pill = document.createElement('div');
+          let cls = 'bg-blue-50 border-blue-200 text-blue-900';
+          if (item.kind === 'swap') cls = 'bg-amber-50 border-amber-300 text-amber-900';
+          else if (item.source === 2) cls = 'bg-emerald-50 border-emerald-200 text-emerald-900';
+          pill.className = 'shrink-0 w-14 rounded-lg border p-1 text-center ' + cls;
+          const thumb = item.source === 1 ? state.doc1Thumbs[item.page - 1] : state.doc2Thumbs[item.page - 1];
+          if (thumb) {
+            const img = document.createElement('img');
+            img.src = thumb;
+            img.alt = '';
+            img.className = 'w-full h-12 object-contain rounded bg-white/80 mb-0.5';
+            pill.appendChild(img);
+          }
+          const lbl = document.createElement('div');
+          lbl.className = 'text-[9px] font-bold leading-none';
+          lbl.textContent = 'D' + item.source + ' P' + item.page;
+          pill.appendChild(lbl);
+          el.appendChild(pill);
+        });
+      };
+
+      fillStrip($('out1Strip'), out1);
+      fillStrip($('out2Strip'), out2);
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderChips();
+      validateRules();
+      renderThumbGrids();
+      renderPreview();
+    }
+
+    // --- PDF Generation ---
+    async function buildAndDownload() {
+      hideBanner();
+      const { out1, out2 } = computeOutputs();
+      try {
+        const src1 = state.doc1Bytes ? await PDFLib.PDFDocument.load(state.doc1Bytes) : null;
+        const src2 = state.doc2Bytes ? await PDFLib.PDFDocument.load(state.doc2Bytes) : null;
+
+        const makePdf = async (items) => {
+          const out = await PDFLib.PDFDocument.create();
+          for (const item of items) {
+            const srcDoc = item.source === 1 ? src1 : src2;
+            if (!srcDoc) continue;
+            const [copied] = await out.copyPages(srcDoc, [item.page - 1]);
+            out.addPage(copied);
+          }
+          return await out.save();
+        };
+
+        const area = $('downloadArea');
+        area.textContent = '';
+
+        const addDl = (bytes, filename, label) => {
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition';
+          a.textContent = label;
+          area.appendChild(a);
+        };
+
+        if (out1.length > 0) {
+          const b1 = await makePdf(out1);
+          addDl(b1, sanitizeFilename(state.doc1Name) + '_updated.pdf', 'Download Updated PDF 1');
+        }
+        if (out2.length > 0) {
+          const b2 = await makePdf(out2);
+          addDl(b2, sanitizeFilename(state.doc2Name) + '_updated.pdf', 'Download Remaining PDF 2');
+        }
+        area.classList.remove('hidden');
+        showBanner('PDFs ready! Tap the green buttons below to download.', 'ok');
+      } catch (err) {
+        showBanner('Error creating PDFs: ' + (err.message || err));
+      }
+    }
+
+    // --- Event Listeners ---
+    $('pdf1Input').addEventListener('change', (e) => loadPdfFile(1, e.target.files[0]));
+    $('pdf2Input').addEventListener('change', (e) => loadPdfFile(2, e.target.files[0]));
+    $('sampleBtn').addEventListener('click', loadSamples);
+    $('closeBannerBtn').addEventListener('click', hideBanner);
+    $('generateBtn').addEventListener('click', buildAndDownload);
+
+    $('resetAllBtn').addEventListener('click', () => {
+      location.reload();
+    });
+
+    $('clearRulesBtn').addEventListener('click', () => {
+      state.removes = []; state.replaces = []; state.swaps = []; state.inserts = [];
+      state.pendingP1 = null;
+      renderAll();
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        state.pendingP1 = null;
+        renderAll();
+      });
+    });
+
+    $('addRemoveBtn').addEventListener('click', () => {
+      const val = $('removeInput').value.trim();
+      if (!val) return;
+      val.split(/[\s,;]+/).forEach((tok) => {
+        const n = parseInt(tok, 10);
+        if (!isNaN(n) && n >= 1 && !state.removes.includes(n)) state.removes.push(n);
+      });
+      state.removes.sort((a, b) => a - b);
+      $('removeInput').value = '';
+      renderAll();
+    });
+
+    $('addReplaceBtn').addEventListener('click', () => {
+      const p1 = parseInt($('replaceP1').value, 10);
+      const p2 = parseInt($('replaceP2').value, 10);
+      if (isNaN(p1) || isNaN(p2)) return;
+      state.replaces.push({ p1, p2, cut: $('replaceCutCheck').checked });
+      $('replaceP1').value = ''; $('replaceP2').value = '';
+      renderAll();
+    });
+
+    $('addSwapBtn').addEventListener('click', () => {
+      const p1 = parseInt($('swapP1').value, 10);
+      const p2 = parseInt($('swapP2').value, 10);
+      if (isNaN(p1) || isNaN(p2)) return;
+      state.swaps.push({ p1, p2 });
+      $('swapP1').value = ''; $('swapP2').value = '';
+      renderAll();
+    });
+
+    $('addInsertBtn').addEventListener('click', () => {
+      const from = parseInt($('insertFrom').value, 10);
+      const to = parseInt($('insertTo').value, 10) || from;
+      const after = parseInt($('insertAfter').value, 10);
+      if (isNaN(from) || isNaN(after)) return;
+      state.inserts.push({ from, to, after, cut: $('insertCutCheck').checked });
+      $('insertFrom').value = ''; $('insertTo').value = ''; $('insertAfter').value = '';
+      renderAll();
+    });
+
+    $('insertFrom').addEventListener('input', renderThumbGrids);
+    $('insertTo').addEventListener('input', renderThumbGrids);
+
+    renderTabs();
+  </script>
+</body>
+</html>
