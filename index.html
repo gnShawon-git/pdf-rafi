@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,10 +6,10 @@
   <meta name="theme-color" content="#4f46e5" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="pdf-rafi" />
-  
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PDF Page Swapper &amp; Cutter</title>
+  <title>pdf-rafi — PDF Page Swapper</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- pdf-lib for client-side PDF manipulation & sample generation -->
@@ -20,22 +21,22 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker
-        .register('/sw.js')
-        .catch((err) => console.log('SW registration failed:', err));
-    });
-  }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('/sw.js')
+          .catch((err) => console.log('SW registration failed:', err));
+      });
+    }
   </script>
-  
+
   <style>
     body {
       font-family: 'Inter', sans-serif;
     }
     .drop-zone-active {
-      border-color: #2563eb !important;
-      background-color: #eff6ff !important;
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
     }
     .thumb-card {
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
@@ -48,8 +49,8 @@
       transform: scale(0.96);
     }
     .drag-over-target {
-      border-color: #2563eb !important;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25) !important;
+      border-color: #4f46e5 !important;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25) !important;
     }
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
@@ -72,7 +73,7 @@
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
   <!-- Main Container -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
 
     <!-- Header -->
     <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
@@ -82,10 +83,10 @@
           100% Client-Side &amp; Private — Files never leave your device
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-          PDF Page Swapper &amp; Cutter
+          pdf-rafi
         </h1>
         <p class="text-sm text-slate-600 mt-1">
-          Visually delete, cut, replace, and reorder pages between two PDFs with real thumbnail previews.
+          Remove, Replace, Interchange, and Insert pages between <strong>PDF 1</strong> and <strong>PDF 2</strong> with live previews.
         </p>
       </div>
 
@@ -114,26 +115,10 @@
       </div>
     </header>
 
-    <!-- Step Indicator Bar -->
-    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
-      <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm">
-        <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">1</span>
-        <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Upload PDFs</span>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm">
-        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">2</span>
-        <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Click Pages / Rules</span>
-      </div>
-      <div class="bg-white border border-slate-200 rounded-xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm">
-        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">3</span>
-        <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Reorder &amp; Download</span>
-      </div>
-    </div>
-
     <!-- Notification Banner -->
-    <div id="statusBanner" class="hidden mb-6 rounded-xl p-4 text-sm font-medium border flex items-start justify-between gap-3">
+    <div id="statusBanner" class="hidden mb-5 rounded-xl p-4 text-sm font-medium border flex items-start justify-between gap-3">
       <div id="statusBannerText" class="flex items-start gap-2.5"></div>
-      <button type="button" id="closeBannerBtn" class="text-current opacity-60 hover:opacity-100">
+      <button type="button" id="closeBannerBtn" class="text-current opacity-60 hover:opacity-100" aria-label="Close notification">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -148,11 +133,11 @@
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Document 1 (Target PDF)</h2>
-              <p class="text-xs text-slate-500">Pages kept, deleted, or replaced here</p>
+              <h2 class="text-sm font-semibold text-slate-900">PDF 1</h2>
+              <p class="text-xs text-slate-500">Upload first PDF</p>
             </div>
           </div>
-          <span id="doc1Badge" class="hidden px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">
+          <span id="pdf1Badge" class="hidden px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-200">
             0 pages
           </span>
         </div>
@@ -166,7 +151,7 @@
           <svg class="w-8 h-8 text-blue-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
-          <p id="doc1Label" class="text-sm font-medium text-slate-700">Click to upload or drag &amp; drop PDF 1</p>
+          <p id="pdf1Label" class="text-sm font-medium text-slate-700">Tap to upload or drag &amp; drop PDF 1</p>
           <p class="text-xs text-slate-400 mt-1">Only .pdf files supported</p>
         </label>
       </div>
@@ -177,11 +162,11 @@
           <div class="flex items-center gap-2.5">
             <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">2</span>
             <div>
-              <h2 class="text-sm font-semibold text-slate-900">Document 2 (Source PDF)</h2>
-              <p class="text-xs text-slate-500">Pages cut or copied from here</p>
+              <h2 class="text-sm font-semibold text-slate-900">PDF 2</h2>
+              <p class="text-xs text-slate-500">Upload second PDF</p>
             </div>
           </div>
-          <span id="doc2Badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
+          <span id="pdf2Badge" class="hidden px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200">
             0 pages
           </span>
         </div>
@@ -195,110 +180,149 @@
           <svg class="w-8 h-8 text-emerald-500 mb-2" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
-          <p id="doc2Label" class="text-sm font-medium text-slate-700">Click to upload or drag &amp; drop PDF 2</p>
+          <p id="pdf2Label" class="text-sm font-medium text-slate-700">Tap to upload or drag &amp; drop PDF 2</p>
           <p class="text-xs text-slate-400 mt-1">Only .pdf files supported</p>
         </label>
       </div>
     </section>
 
-    <!-- Step 2A: Interactive Visual Thumbnails Grid -->
+    <!-- Visual Thumbnail Grids -->
     <section id="visualPickerSection" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-      <!-- Doc 1 Visual Pages -->
+      <!-- PDF 1 Visual Pages -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Document 1 Pages</h2>
-            <p class="text-xs text-slate-500">Click a page to toggle Delete, or set it as a Replace Target</p>
+            <h2 class="text-sm font-bold text-slate-900">PDF 1 Pages</h2>
+            <p class="text-xs text-slate-500">Tap <strong>Replace</strong> to pick a target, or <strong>Remove</strong> to delete</p>
           </div>
-          <span id="doc1ActiveTargetBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-300">
+          <span id="pdf1ActiveTargetBadge" class="hidden px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold border border-amber-300">
             Target: None
           </span>
         </div>
-        <div id="doc1ThumbGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-96 overflow-y-auto pr-1 pt-1"></div>
+        <div id="pdf1ThumbGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-96 overflow-y-auto pr-1 pt-1"></div>
       </div>
 
-      <!-- Doc 2 Visual Pages -->
+      <!-- PDF 2 Visual Pages -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Document 2 Pages</h2>
-            <p class="text-xs text-slate-500">Select a Doc 1 target, then click a Doc 2 page to swap it in</p>
+            <h2 class="text-sm font-bold text-slate-900">PDF 2 Pages</h2>
+            <p class="text-xs text-slate-500">Pick a PDF 1 target, then tap a PDF 2 page to replace it</p>
           </div>
-          <span id="doc2ModeBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
-            Mode: Cut
+          <span id="pdf2ModeBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200">
+            Mode: Move
           </span>
         </div>
-        <div id="doc2ThumbGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-96 overflow-y-auto pr-1 pt-1"></div>
+        <div id="pdf2ThumbGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-96 overflow-y-auto pr-1 pt-1"></div>
       </div>
     </section>
 
-    <!-- Step 2B: Rules Builder -->
+    <!-- Rules Builder -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">Configure Page Rules</h2>
+          <h2 class="text-base font-semibold text-slate-900">Actions</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Synced live with the visual thumbnails above. Edit rules directly or click pages visually.
+            All rules sync live with the thumbnails and <strong>Preview</strong> below.
           </p>
         </div>
 
-        <!-- Cut vs Copy Toggle -->
+        <!-- Move vs Copy Toggle -->
         <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-center">
           <button
-            id="modeCutBtn"
+            id="modeMoveBtn"
             type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition"
           >
-            Cut from Doc 2
+            Move
           </button>
           <button
             id="modeCopyBtn"
             type="button"
-            class="px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition"
+            class="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition"
           >
-            Copy from Doc 2
+            Copy
           </button>
         </div>
       </div>
+      <p id="modeHintText" class="text-[11px] text-slate-500 mt-2 mb-5">
+        <strong>Move mode:</strong> Pages used by <strong>Replace</strong> or <strong>Insert</strong> are removed from Updated PDF 2. (<strong>Interchange</strong> always trades pages two-way.)
+      </p>
 
-      <!-- Delete-only from Doc 1 -->
-      <div class="mt-5 mb-6">
-        <label for="deleteOnlyInput" class="block text-sm font-medium text-slate-800 mb-1.5">
-          Delete-only pages from Document 1 <span class="text-slate-400 font-normal">(optional, comma-separated)</span>
+      <!-- 1. Remove -->
+      <div class="mb-6 pb-5 border-b border-slate-100">
+        <label for="removeInput" class="block text-sm font-semibold text-slate-900 mb-1">
+          1. Remove
         </label>
+        <p class="text-xs text-slate-500 mb-2">Delete these pages from <strong>PDF 1</strong> (comma-separated).</p>
         <input
-          id="deleteOnlyInput"
+          id="removeInput"
           type="text"
           placeholder="e.g., 2, 9"
-          class="w-full sm:max-w-md px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+          class="w-full sm:max-w-md px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
         />
-        <p class="text-xs text-slate-500 mt-1.5">
-          These pages will be removed from Document 1 without being replaced.
-        </p>
       </div>
 
-      <!-- Swap / Replace Rules Table -->
-      <div>
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-medium text-slate-800">
-            Swap / Replace Rules
-          </h3>
+      <!-- 2. Replace (One-way swap) -->
+      <div class="mb-6 pb-5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">2. Replace</h3>
+            <p class="text-xs text-slate-500">One-way swap: put a page from <strong>PDF 2</strong> into a slot in <strong>PDF 1</strong>.</p>
+          </div>
           <button
-            id="addRuleBtn"
+            id="addReplaceBtn"
             type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200 transition"
           >
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Add Swap Rule
+            + Add Replace
           </button>
         </div>
+        <div id="replaceRulesContainer" class="space-y-2.5"></div>
+        <div id="noReplaceMsg" class="hidden text-center py-4 border border-dashed border-slate-200 rounded-xl text-xs text-slate-400">
+          No Replace rules yet.
+        </div>
+      </div>
 
-        <div id="rulesContainer" class="space-y-2.5"></div>
+      <!-- 3. Interchange (Two-way swap) -->
+      <div class="mb-6 pb-5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">3. Interchange</h3>
+            <p class="text-xs text-slate-500">Two-way swap: trade a page in <strong>PDF 1</strong> with a page in <strong>PDF 2</strong> so both files get each other's page.</p>
+          </div>
+          <button
+            id="addInterchangeBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg border border-purple-200 transition"
+          >
+            + Add Interchange
+          </button>
+        </div>
+        <div id="interchangeRulesContainer" class="space-y-2.5"></div>
+        <div id="noInterchangeMsg" class="hidden text-center py-4 border border-dashed border-slate-200 rounded-xl text-xs text-slate-400">
+          No Interchange rules yet.
+        </div>
+      </div>
 
-        <div id="noRulesMsg" class="hidden text-center py-6 border border-dashed border-slate-200 rounded-xl text-xs text-slate-400">
-          No swap rules added. Click "+ Add Swap Rule" or use the visual thumbnails above.
+      <!-- 4. Insert (Range insertion) -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">4. Insert</h3>
+            <p class="text-xs text-slate-500">Slide a page or range from <strong>PDF 2</strong> into <strong>PDF 1</strong> after a page (use <code>0</code> for the very start).</p>
+          </div>
+          <button
+            id="addInsertBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition"
+          >
+            + Add Insert
+          </button>
+        </div>
+        <div id="insertRulesContainer" class="space-y-2.5"></div>
+        <div id="noInsertMsg" class="hidden text-center py-4 border border-dashed border-slate-200 rounded-xl text-xs text-slate-400">
+          No Insert rules yet.
         </div>
       </div>
 
@@ -308,39 +332,45 @@
           <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Please fix the following issues before generating:
+          Please fix these issues before creating PDFs:
         </div>
         <ul id="validationList" class="list-disc list-inside text-xs text-rose-700 space-y-1"></ul>
       </div>
     </section>
 
-    <!-- Step 3: Drag-and-Drop Result Preview -->
+    <!-- Live Preview -->
     <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">Final Output Preview (Drag to Reorder)</h2>
+          <h2 class="text-base font-semibold text-slate-900">Preview</h2>
           <p class="text-xs text-slate-500 mt-0.5">
-            Drag and drop thumbnails inside <strong>Updated Document 1</strong> to fine-tune the final page order.
+            Drag and drop thumbnails inside <strong>Updated PDF 1</strong> to reorder pages before saving.
           </p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Kept Doc 1
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span> Kept
           </span>
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Swapped Doc 2
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Replaced
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
+            <span class="w-2 h-2 rounded-full bg-purple-500"></span> Interchanged
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Inserted
           </span>
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Deleted / Cut
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Removed / Moved
           </span>
         </div>
       </div>
 
       <div class="space-y-5 mt-4">
-        <!-- Updated Doc 1 Strip -->
+        <!-- Updated PDF 1 Strip -->
         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Updated Document 1</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-blue-700">Updated PDF 1</h3>
             <div class="flex items-center gap-2">
               <button
                 id="resetOrderBtn"
@@ -349,1048 +379,25 @@
               >
                 Reset Custom Order
               </button>
-              <span id="previewDoc1Count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+              <span id="previewPdf1Count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
                 Upload PDF 1 to preview
               </span>
             </div>
           </div>
-          <div id="previewDoc1Strip" class="flex gap-3 overflow-x-auto pb-2 min-h-[120px] items-center">
-            <span class="text-xs text-slate-400 italic">Waiting for Document 1...</span>
+          <div id="previewPdf1Strip" class="flex gap-3 overflow-x-auto pb-2 min-h-[120px] items-center">
+            <span class="text-xs text-slate-400 italic">Waiting for PDF 1...</span>
           </div>
         </div>
 
-        <!-- Remaining Doc 2 Strip -->
+        <!-- Updated PDF 2 Strip -->
         <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700">Remaining Document 2</h3>
-            <span id="previewDoc2Count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700">Updated PDF 2</h3>
+            <span id="previewPdf2Count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">
               Upload PDF 2 to preview
             </span>
           </div>
-          <div id="previewDoc2Strip" class="flex gap-3 overflow-x-auto pb-2 min-h-[120px] items-center">
-            <span class="text-xs text-slate-400 italic">Waiting for Document 2...</span>
+          <div id="previewPdf2Strip" class="flex gap-3 overflow-x-auto pb-2 min-h-[120px] items-center">
+            <span class="text-xs text-slate-400 italic">Waiting for PDF 2...</span>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Step 4: Output Filenames & Download Actions -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-        <div>
-          <label for="outName1" class="block text-xs font-semibold text-slate-700 mb-1">Output Filename for Updated PDF 1</label>
-          <input
-            id="outName1"
-            type="text"
-            value="document1_updated.pdf"
-            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <div>
-          <label for="outName2" class="block text-xs font-semibold text-slate-700 mb-1">Output Filename for Remaining PDF 2</label>
-          <input
-            id="outName2"
-            type="text"
-            value="document2_remaining.pdf"
-            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-        </div>
-      </div>
-
-      <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
-        <button
-          id="processBtn"
-          type="button"
-          disabled
-          class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed rounded-xl shadow-sm transition"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Process &amp; Generate PDFs
-        </button>
-
-        <button
-          id="downloadDoc1Btn"
-          type="button"
-          disabled
-          class="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Download PDF 1
-        </button>
-
-        <button
-          id="downloadDoc2Btn"
-          type="button"
-          disabled
-          class="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl transition"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Download PDF 2
-        </button>
-
-        <button
-          id="downloadBothBtn"
-          type="button"
-          disabled
-          class="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl shadow-sm transition"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-          </svg>
-          Download Both
-        </button>
-      </div>
-
-      <p id="doc2EmptyNote" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
-        All pages from Document 2 were cut into Document 1, so there are no remaining pages left to download for Document 2.
-      </p>
-    </section>
-
-    <footer class="text-center text-xs text-slate-400 mt-8">
-      Powered by <a href="https://pdf-lib.js.org/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-600">pdf-lib</a> &amp; <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-600">PDF.js</a> &bull; Runs locally in your browser.
-    </footer>
-  </div>
-
-  <script>
-    const { PDFDocument, rgb, StandardFonts } = PDFLib;
-
-    // Configure PDF.js worker
-    if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc =
-        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    }
-
-    // Application state
-    const state = {
-      doc1Bytes: null,
-      doc1Name: '',
-      doc1Count: 0,
-      doc1Thumbs: [], // Data URLs rendered via PDF.js
-
-      doc2Bytes: null,
-      doc2Name: '',
-      doc2Count: 0,
-      doc2Thumbs: [], // Data URLs rendered via PDF.js
-
-      cutFromDoc2: true,
-      activeDoc1Target: null, // Page number selected as Replace Target in Doc 1
-      rules: [
-        { id: 1, doc1Page: '4', doc2Page: '3' },
-        { id: 2, doc1Page: '7', doc2Page: '5' }
-      ],
-      nextRuleId: 3,
-
-      // Final custom order for Updated Doc 1 preview drag-and-drop
-      // Array of items: { source: 'doc1'|'doc2', page: number, slot: number }
-      customDoc1Order: null,
-
-      outDoc1BlobUrl: null,
-      outDoc2BlobUrl: null
-    };
-
-    // DOM references
-    const el = {
-      loadSamplesBtn: document.getElementById('loadSamplesBtn'),
-      resetAllBtn: document.getElementById('resetAllBtn'),
-      statusBanner: document.getElementById('statusBanner'),
-      statusBannerText: document.getElementById('statusBannerText'),
-      closeBannerBtn: document.getElementById('closeBannerBtn'),
-
-      dropZone1: document.getElementById('dropZone1'),
-      dropZone2: document.getElementById('dropZone2'),
-      fileInput1: document.getElementById('fileInput1'),
-      fileInput2: document.getElementById('fileInput2'),
-      doc1Label: document.getElementById('doc1Label'),
-      doc2Label: document.getElementById('doc2Label'),
-      doc1Badge: document.getElementById('doc1Badge'),
-      doc2Badge: document.getElementById('doc2Badge'),
-
-      visualPickerSection: document.getElementById('visualPickerSection'),
-      doc1ThumbGrid: document.getElementById('doc1ThumbGrid'),
-      doc2ThumbGrid: document.getElementById('doc2ThumbGrid'),
-      doc1ActiveTargetBadge: document.getElementById('doc1ActiveTargetBadge'),
-      doc2ModeBadge: document.getElementById('doc2ModeBadge'),
-
-      modeCutBtn: document.getElementById('modeCutBtn'),
-      modeCopyBtn: document.getElementById('modeCopyBtn'),
-      deleteOnlyInput: document.getElementById('deleteOnlyInput'),
-      addRuleBtn: document.getElementById('addRuleBtn'),
-      rulesContainer: document.getElementById('rulesContainer'),
-      noRulesMsg: document.getElementById('noRulesMsg'),
-      validationBox: document.getElementById('validationBox'),
-      validationList: document.getElementById('validationList'),
-
-      resetOrderBtn: document.getElementById('resetOrderBtn'),
-      previewDoc1Count: document.getElementById('previewDoc1Count'),
-      previewDoc2Count: document.getElementById('previewDoc2Count'),
-      previewDoc1Strip: document.getElementById('previewDoc1Strip'),
-      previewDoc2Strip: document.getElementById('previewDoc2Strip'),
-
-      outName1: document.getElementById('outName1'),
-      outName2: document.getElementById('outName2'),
-      processBtn: document.getElementById('processBtn'),
-      downloadDoc1Btn: document.getElementById('downloadDoc1Btn'),
-      downloadDoc2Btn: document.getElementById('downloadDoc2Btn'),
-      downloadBothBtn: document.getElementById('downloadBothBtn'),
-      doc2EmptyNote: document.getElementById('doc2EmptyNote')
-    };
-
-    // --- Helper: Status Banner ---
-    function showBanner(message, type = 'info') {
-      const styles = {
-        info: 'bg-blue-50 border-blue-200 text-blue-800',
-        success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-        error: 'bg-rose-50 border-rose-200 text-rose-800'
-      };
-      el.statusBanner.className = `mb-6 rounded-xl p-4 text-sm font-medium border flex items-start justify-between gap-3 ${styles[type] || styles.info}`;
-      el.statusBannerText.textContent = message;
-      el.statusBanner.classList.remove('hidden');
-    }
-
-    function hideBanner() {
-      el.statusBanner.classList.add('hidden');
-    }
-
-    function revokeOutputs() {
-      if (state.outDoc1BlobUrl) {
-        URL.revokeObjectURL(state.outDoc1BlobUrl);
-        state.outDoc1BlobUrl = null;
-      }
-      if (state.outDoc2BlobUrl) {
-        URL.revokeObjectURL(state.outDoc2BlobUrl);
-        state.outDoc2BlobUrl = null;
-      }
-      el.downloadDoc1Btn.disabled = true;
-      el.downloadDoc2Btn.disabled = true;
-      el.downloadBothBtn.disabled = true;
-      el.doc2EmptyNote.classList.add('hidden');
-    }
-
-    function sanitizeFilename(name, fallback) {
-      const cleaned = (name || '').trim() || fallback;
-      return cleaned.toLowerCase().endsWith('.pdf') ? cleaned : `${cleaned}.pdf`;
-    }
-
-    // --- PDF.js Thumbnail Renderer ---
-    async function renderThumbnails(uint8Array) {
-      const thumbs = [];
-      const loadingTask = pdfjsLib.getDocument({ data: uint8Array.slice() });
-      const pdf = await loadingTask.promise;
-
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 0.35 });
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-
-        await page.render({ canvasContext: ctx, viewport }).promise;
-        thumbs.push(canvas.toDataURL('image/png'));
-      }
-      return thumbs;
-    }
-
-    // --- Load PDF Bytes (from File or Sample Generator) ---
-    async function ingestPdfBytes(bytes, fileName, docNumber) {
-      const pdfDoc = await PDFDocument.load(bytes);
-      const pageCount = pdfDoc.getPageCount();
-      const thumbs = await renderThumbnails(bytes);
-      const baseName = fileName.replace(/\.pdf$/i, '');
-
-      if (docNumber === 1) {
-        state.doc1Bytes = bytes;
-        state.doc1Name = fileName;
-        state.doc1Count = pageCount;
-        state.doc1Thumbs = thumbs;
-        el.doc1Label.textContent = fileName;
-        el.doc1Badge.textContent = `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`;
-        el.doc1Badge.classList.remove('hidden');
-        el.outName1.value = `${baseName}_updated.pdf`;
-      } else {
-        state.doc2Bytes = bytes;
-        state.doc2Name = fileName;
-        state.doc2Count = pageCount;
-        state.doc2Thumbs = thumbs;
-        el.doc2Label.textContent = fileName;
-        el.doc2Badge.textContent = `${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`;
-        el.doc2Badge.classList.remove('hidden');
-        el.outName2.value = `${baseName}_remaining.pdf`;
-      }
-
-      if (state.doc1Count > 0 || state.doc2Count > 0) {
-        el.visualPickerSection.classList.remove('hidden');
-      }
-
-      state.customDoc1Order = null;
-      revokeOutputs();
-      refreshAll();
-    }
-
-    async function loadPdfFile(file, docNumber) {
-      if (!file) return;
-      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        showBanner(`"${file.name}" is not a valid PDF file.`, 'error');
-        return;
-      }
-
-      try {
-        showBanner(`Rendering page thumbnails for "${file.name}"...`, 'info');
-        const buffer = await file.arrayBuffer();
-        await ingestPdfBytes(new Uint8Array(buffer), file.name, docNumber);
-        hideBanner();
-      } catch (err) {
-        console.error(err);
-        showBanner(`Failed to read "${file.name}". It may be encrypted or corrupted.`, 'error');
-      }
-    }
-
-    // --- Sample PDF Generator ---
-    async function generateSamplePdf(title, pageCount, accentRgb, labelPrefix) {
-      const pdfDoc = await PDFDocument.create();
-      const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-      const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
-
-      for (let i = 1; i <= pageCount; i++) {
-        const page = pdfDoc.addPage([420, 560]);
-        // Soft border card
-        page.drawRectangle({
-          x: 24,
-          y: 24,
-          width: 372,
-          height: 512,
-          borderColor: rgb(accentRgb[0], accentRgb[1], accentRgb[2]),
-          borderWidth: 3,
-          color: rgb(0.985, 0.99, 1)
-        });
-        // Header bar
-        page.drawRectangle({
-          x: 24,
-          y: 470,
-          width: 372,
-          height: 66,
-          color: rgb(accentRgb[0], accentRgb[1], accentRgb[2])
-        });
-        page.drawText(title, {
-          x: 42,
-          y: 496,
-          size: 20,
-          font: fontBold,
-          color: rgb(1, 1, 1)
-        });
-        // Big page number in center
-        page.drawText(`${labelPrefix} ${i}`, {
-          x: 115,
-          y: 280,
-          size: 46,
-          font: fontBold,
-          color: rgb(accentRgb[0], accentRgb[1], accentRgb[2])
-        });
-        page.drawText(`Page ${i} of ${pageCount}`, {
-          x: 155,
-          y: 240,
-          size: 16,
-          font: fontReg,
-          color: rgb(0.35, 0.4, 0.48)
-        });
-        // Footer line
-        page.drawText('Sample PDF generated locally in your browser', {
-          x: 78,
-          y: 55,
-          size: 12,
-          font: fontReg,
-          color: rgb(0.55, 0.6, 0.68)
-        });
-      }
-
-      return await pdfDoc.save();
-    }
-
-    async function handleLoadSamples() {
-      el.loadSamplesBtn.disabled = true;
-      showBanner('Generating 10-page Sample Doc 1 and 5-page Sample Doc 2...', 'info');
-      try {
-        const bytes1 = await generateSamplePdf('DOCUMENT 1 (Target)', 10, [0.145, 0.388, 0.922], 'D1 - P');
-        const bytes2 = await generateSamplePdf('DOCUMENT 2 (Source)', 5, [0.02, 0.588, 0.412], 'D2 - P');
-
-        await ingestPdfBytes(bytes1, 'sample_doc1_10pages.pdf', 1);
-        await ingestPdfBytes(bytes2, 'sample_doc2_5pages.pdf', 2);
-
-        showBanner('Sample PDFs loaded! Click any thumbnail to edit, drag pages in the preview strip to reorder, or hit Process.', 'success');
-      } catch (err) {
-        console.error(err);
-        showBanner('Could not generate sample PDFs.', 'error');
-      } finally {
-        el.loadSamplesBtn.disabled = false;
-      }
-    }
-
-    // --- Drag-and-Drop Upload Zones ---
-    function setupDropZone(zone, input, docNumber) {
-      input.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          loadPdfFile(e.target.files[0], docNumber);
-        }
-      });
-
-      ['dragenter', 'dragover'].forEach((eventName) => {
-        zone.addEventListener(eventName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          zone.classList.add('drop-zone-active');
-        });
-      });
-
-      ['dragleave', 'drop'].forEach((eventName) => {
-        zone.addEventListener(eventName, (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          zone.classList.remove('drop-zone-active');
-        });
-      });
-
-      zone.addEventListener('drop', (e) => {
-        const files = e.dataTransfer?.files;
-        if (files && files[0]) {
-          loadPdfFile(files[0], docNumber);
-        }
-      });
-    }
-
-    // --- Parse & Validate Plan ---
-    function parseDeleteOnlyInput() {
-      const raw = el.deleteOnlyInput.value.trim();
-      if (!raw) return { pages: new Set(), errors: [] };
-
-      const parts = raw.split(',').map((s) => s.trim()).filter(Boolean);
-      const pages = new Set();
-      const errors = [];
-
-      for (const part of parts) {
-        if (!/^\d+$/.test(part)) {
-          errors.push(`Invalid delete-only page value: "${part}". Use comma-separated whole numbers.`);
-          continue;
-        }
-        const num = parseInt(part, 10);
-        if (num < 1) {
-          errors.push(`Page numbers must start at 1 (found "${part}").`);
-          continue;
-        }
-        if (state.doc1Count > 0 && num > state.doc1Count) {
-          errors.push(`Delete-only page ${num} is out of range for Document 1 (${state.doc1Count} pages).`);
-          continue;
-        }
-        pages.add(num);
-      }
-      return { pages, errors };
-    }
-
-    function setDeleteOnlySet(pageSet) {
-      const sorted = [...pageSet].sort((a, b) => a - b);
-      el.deleteOnlyInput.value = sorted.join(', ');
-    }
-
-    function computePlan() {
-      const errors = [];
-      const { pages: deleteOnlySet, errors: deleteErrors } = parseDeleteOnlyInput();
-      errors.push(...deleteErrors);
-
-      const replaceMap = new Map(); // doc1Page -> doc2Page
-      const reverseReplaceMap = new Map(); // doc2Page -> [doc1Pages]
-      const usedDoc2Pages = new Set();
-      const doc1TargetsSeen = new Set();
-
-      state.rules.forEach((rule, index) => {
-        const label = `Rule #${index + 1}`;
-        const d1Str = rule.doc1Page;
-        const d2Str = rule.doc2Page;
-        if (!d1Str && !d2Str) return;
-
-        if (!/^\d+$/.test(d1Str) || parseInt(d1Str, 10) < 1) {
-          errors.push(`${label}: Enter a valid Document 1 page number (1 or higher).`);
-          return;
-        }
-        if (!/^\d+$/.test(d2Str) || parseInt(d2Str, 10) < 1) {
-          errors.push(`${label}: Enter a valid Document 2 page number (1 or higher).`);
-          return;
-        }
-
-        const d1 = parseInt(d1Str, 10);
-        const d2 = parseInt(d2Str, 10);
-
-        if (state.doc1Count > 0 && d1 > state.doc1Count) {
-          errors.push(`${label}: Document 1 page ${d1} exceeds total pages (${state.doc1Count}).`);
-        }
-        if (state.doc2Count > 0 && d2 > state.doc2Count) {
-          errors.push(`${label}: Document 2 page ${d2} exceeds total pages (${state.doc2Count}).`);
-        }
-        if (doc1TargetsSeen.has(d1)) {
-          errors.push(`${label}: Duplicate target — Document 1 page ${d1} is already being replaced.`);
-        } else {
-          doc1TargetsSeen.add(d1);
-        }
-        if (deleteOnlySet.has(d1)) {
-          errors.push(`${label}: Conflict — Document 1 page ${d1} is marked as both Delete-only and Replaced.`);
-        }
-        if (state.cutFromDoc2 && usedDoc2Pages.has(d2)) {
-          errors.push(`${label}: Document 2 page ${d2} cannot be Cut more than once. Switch to "Copy from Doc 2" to reuse it.`);
-        }
-
-        replaceMap.set(d1, d2);
-        usedDoc2Pages.add(d2);
-        if (!reverseReplaceMap.has(d2)) reverseReplaceMap.set(d2, []);
-        reverseReplaceMap.get(d2).push(d1);
-      });
-
-      // Build default ordered list for Updated Doc 1
-      const defaultDoc1Order = [];
-      for (let p = 1; p <= state.doc1Count; p++) {
-        if (deleteOnlySet.has(p)) continue;
-        if (replaceMap.has(p)) {
-          defaultDoc1Order.push({ source: 'doc2', page: replaceMap.get(p), replacesDoc1: p });
-        } else {
-          defaultDoc1Order.push({ source: 'doc1', page: p, replacesDoc1: null });
-        }
-      }
-
-      const finalDoc1Order = state.customDoc1Order || defaultDoc1Order;
-
-      return {
-        errors,
-        deleteOnlySet,
-        replaceMap,
-        reverseReplaceMap,
-        usedDoc2Pages,
-        finalDoc1Order
-      };
-    }
-
-    // --- Render Rules List ---
-    function renderRules() {
-      el.rulesContainer.innerHTML = '';
-      if (state.rules.length === 0) {
-        el.noRulesMsg.classList.remove('hidden');
-        return;
-      }
-      el.noRulesMsg.classList.add('hidden');
-
-      state.rules.forEach((rule) => {
-        const row = document.createElement('div');
-        row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl p-3';
-        row.innerHTML = `
-          <span class="text-xs font-medium text-slate-600 whitespace-nowrap">Replace Doc 1 Page</span>
-          <input
-            type="number"
-            min="1"
-            value="${rule.doc1Page}"
-            placeholder="e.g. 4"
-            data-id="${rule.id}"
-            data-field="doc1Page"
-            class="rule-input w-20 px-2.5 py-1.5 text-sm font-semibold text-blue-700 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-          <span class="text-xs font-medium text-slate-600 whitespace-nowrap">with Doc 2 Page</span>
-          <input
-            type="number"
-            min="1"
-            value="${rule.doc2Page}"
-            placeholder="e.g. 3"
-            data-id="${rule.id}"
-            data-field="doc2Page"
-            class="rule-input w-20 px-2.5 py-1.5 text-sm font-semibold text-emerald-700 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
-          <div class="flex-1"></div>
-          <button
-            type="button"
-            data-remove-id="${rule.id}"
-            title="Remove rule"
-            class="remove-rule-btn p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-            </svg>
-          </button>
-        `;
-        el.rulesContainer.appendChild(row);
-      });
-
-      document.querySelectorAll('.rule-input').forEach((input) => {
-        input.addEventListener('input', (e) => {
-          const id = Number(e.target.dataset.id);
-          const field = e.target.dataset.field;
-          const rule = state.rules.find((r) => r.id === id);
-          if (rule) {
-            rule[field] = e.target.value.trim();
-            state.customDoc1Order = null;
-            revokeOutputs();
-            updateValidationAndVisuals();
-          }
-        });
-      });
-
-      document.querySelectorAll('.remove-rule-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          const id = Number(e.currentTarget.dataset.removeId);
-          state.rules = state.rules.filter((r) => r.id !== id);
-          state.customDoc1Order = null;
-          revokeOutputs();
-          refreshAll();
-        });
-      });
-    }
-
-    // --- Render Interactive Visual Thumbnail Grids ---
-    function renderVisualGrids(plan) {
-      // Active target badge
-      if (state.activeDoc1Target) {
-        el.doc1ActiveTargetBadge.textContent = `Target: Doc 1, P${state.activeDoc1Target}`;
-        el.doc1ActiveTargetBadge.classList.remove('hidden');
-      } else {
-        el.doc1ActiveTargetBadge.classList.add('hidden');
-      }
-
-      el.doc2ModeBadge.textContent = state.cutFromDoc2 ? 'Mode: Cut' : 'Mode: Copy';
-
-      // Doc 1 grid
-      el.doc1ThumbGrid.innerHTML = '';
-      if (state.doc1Count === 0) {
-        el.doc1ThumbGrid.innerHTML = '<div class="col-span-full text-xs text-slate-400 italic py-6 text-center">Upload Document 1 to see page thumbnails.</div>';
-      } else {
-        for (let p = 1; p <= state.doc1Count; p++) {
-          const isDeleted = plan.deleteOnlySet.has(p);
-          const isReplaced = plan.replaceMap.has(p);
-          const isTarget = state.activeDoc1Target === p;
-
-          let borderClass = 'border-slate-200 bg-white';
-          if (isTarget) borderClass = 'border-amber-500 ring-2 ring-amber-200 bg-amber-50/40';
-          else if (isDeleted) borderClass = 'border-dashed border-rose-400 bg-rose-50/60 opacity-80';
-          else if (isReplaced) borderClass = 'border-emerald-500 bg-emerald-50/40';
-
-          const card = document.createElement('div');
-          card.className = `thumb-card rounded-xl border-2 p-2 flex flex-col items-center gap-1.5 ${borderClass}`;
-
-          const imgSrc = state.doc1Thumbs[p - 1] || '';
-          card.innerHTML = `
-            <div class="relative w-full aspect-[3/4] rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
-              ${imgSrc ? `<img src="${imgSrc}" alt="Doc 1 Page ${p}" class="w-full h-full object-contain ${isDeleted ? 'grayscale opacity-50' : ''}" />` : ''}
-              ${isDeleted ? '<div class="absolute inset-0 flex items-center justify-center"><span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">DEL</span></div>' : ''}
-              ${isReplaced ? `<div class="absolute top-1 left-1 right-1 text-center"><span class="inline-block px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold shadow">← D2 P${plan.replaceMap.get(p)}</span></div>` : ''}
-            </div>
-            <div class="w-full flex items-center justify-between text-[11px] font-semibold text-slate-700">
-              <span>P${p}</span>
-            </div>
-            <div class="w-full grid grid-cols-2 gap-1">
-              <button type="button" data-action="target" data-page="${p}" class="px-1 py-1 rounded text-[10px] font-semibold transition ${isTarget ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-amber-100 hover:text-amber-800'}">
-                Swap
-              </button>
-              <button type="button" data-action="delete" data-page="${p}" class="px-1 py-1 rounded text-[10px] font-semibold transition ${isDeleted ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-rose-100 hover:text-rose-700'}">
-                ${isDeleted ? 'Undo' : 'Del'}
-              </button>
-            </div>
-          `;
-          el.doc1ThumbGrid.appendChild(card);
-        }
-
-        el.doc1ThumbGrid.querySelectorAll('button').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const p = Number(btn.dataset.page);
-            const action = btn.dataset.action;
-
-            if (action === 'target') {
-              state.activeDoc1Target = state.activeDoc1Target === p ? null : p;
-              renderVisualGrids(computePlan());
-            } else if (action === 'delete') {
-              const current = parseDeleteOnlyInput().pages;
-              if (current.has(p)) {
-                current.delete(p);
-              } else {
-                current.add(p);
-                // Remove any swap rule targeting this page
-                state.rules = state.rules.filter((r) => parseInt(r.doc1Page, 10) !== p);
-                if (state.activeDoc1Target === p) state.activeDoc1Target = null;
-              }
-              setDeleteOnlySet(current);
-              state.customDoc1Order = null;
-              revokeOutputs();
-              refreshAll();
-            }
-          });
-        });
-      }
-
-      // Doc 2 grid
-      el.doc2ThumbGrid.innerHTML = '';
-      if (state.doc2Count === 0) {
-        el.doc2ThumbGrid.innerHTML = '<div class="col-span-full text-xs text-slate-400 italic py-6 text-center">Upload Document 2 to see page thumbnails.</div>';
-      } else {
-        for (let p = 1; p <= state.doc2Count; p++) {
-          const targets = plan.reverseReplaceMap.get(p) || [];
-          const isUsed = targets.length > 0;
-
-          let borderClass = 'border-slate-200 bg-white hover:border-emerald-400';
-          if (isUsed && state.cutFromDoc2) borderClass = 'border-dashed border-rose-400 bg-rose-50/40';
-          else if (isUsed && !state.cutFromDoc2) borderClass = 'border-emerald-500 bg-emerald-50/40';
-
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.dataset.doc2Page = p;
-          card.className = `thumb-card rounded-xl border-2 p-2 flex flex-col items-center gap-1.5 text-left ${borderClass}`;
-
-          const imgSrc = state.doc2Thumbs[p - 1] || '';
-          const badgeText = targets.map((t) => `→ D1 P${t}`).join(', ');
-          card.innerHTML = `
-            <div class="relative w-full aspect-[3/4] rounded-lg overflow-hidden bg-slate-100 border border-slate-200">
-              ${imgSrc ? `<img src="${imgSrc}" alt="Doc 2 Page ${p}" class="w-full h-full object-contain ${isUsed && state.cutFromDoc2 ? 'opacity-65' : ''}" />` : ''}
-              ${isUsed ? `<div class="absolute top-1 left-1 right-1 text-center"><span class="inline-block px-1.5 py-0.5 rounded ${state.cutFromDoc2 ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[9px] font-bold shadow">${badgeText}</span></div>` : ''}
-            </div>
-            <div class="w-full flex items-center justify-between text-[11px] font-semibold text-slate-700">
-              <span>P${p}</span>
-              <span class="text-[10px] font-medium ${state.activeDoc1Target ? 'text-amber-700' : 'text-slate-400'}">
-                ${state.activeDoc1Target ? `Use → P${state.activeDoc1Target}` : (isUsed ? (state.cutFromDoc2 ? 'Cut' : 'Copied') : 'Click')}
-              </span>
-            </div>
-          `;
-
-          card.addEventListener('click', () => {
-            if (!state.activeDoc1Target) {
-              showBanner('First click "Swap" on a page in Document 1, then click a page in Document 2 to assign it.', 'info');
-              return;
-            }
-            const targetP1 = state.activeDoc1Target;
-
-            // Remove target from delete-only if present
-            const dels = parseDeleteOnlyInput().pages;
-            if (dels.has(targetP1)) {
-              dels.delete(targetP1);
-              setDeleteOnlySet(dels);
-            }
-
-            // Update existing rule targeting targetP1 or add new
-            const existing = state.rules.find((r) => parseInt(r.doc1Page, 10) === targetP1);
-            if (existing) {
-              existing.doc2Page = String(p);
-            } else {
-              state.rules.push({
-                id: state.nextRuleId++,
-                doc1Page: String(targetP1),
-                doc2Page: String(p)
-              });
-            }
-
-            state.activeDoc1Target = null;
-            state.customDoc1Order = null;
-            revokeOutputs();
-            hideBanner();
-            refreshAll();
-          });
-
-          el.doc2ThumbGrid.appendChild(card);
-        }
-      }
-    }
-
-    // --- Render Drag-and-Drop Final Output Strips ---
-    let dragSrcIndex = null;
-
-    function renderPreviewStrips(plan) {
-      el.resetOrderBtn.classList.toggle('hidden', !state.customDoc1Order);
-
-      // Updated Doc 1 Strip
-      if (state.doc1Count === 0) {
-        el.previewDoc1Count.textContent = 'Upload PDF 1 to preview';
-        el.previewDoc1Strip.innerHTML = '<span class="text-xs text-slate-400 italic">Waiting for Document 1...</span>';
-      } else {
-        const count = plan.finalDoc1Order.length;
-        el.previewDoc1Count.textContent = `${count} final page${count === 1 ? '' : 's'} (was ${state.doc1Count})`;
-        el.previewDoc1Strip.innerHTML = '';
-
-        plan.finalDoc1Order.forEach((item, idx) => {
-          const isDoc2 = item.source === 'doc2';
-          const thumb = isDoc2 ? state.doc2Thumbs[item.page - 1] : state.doc1Thumbs[item.page - 1];
-          const card = document.createElement('div');
-          card.draggable = true;
-          card.dataset.index = idx;
-          card.className = `flex-shrink-0 w-24 sm:w-28 rounded-xl border-2 p-1.5 bg-white cursor-grab active:cursor-grabbing select-none transition ${
-            isDoc2 ? 'border-emerald-500 bg-emerald-50/30' : 'border-blue-400 bg-blue-50/20'
-          }`;
-          card.innerHTML = `
-            <div class="w-full aspect-[3/4] rounded-lg overflow-hidden bg-slate-100 border border-slate-200 mb-1.5">
-              ${thumb ? `<img src="${thumb}" class="w-full h-full object-contain pointer-events-none" />` : ''}
-            </div>
-            <div class="text-center text-[10px] font-bold ${isDoc2 ? 'text-emerald-700' : 'text-blue-700'}">
-              Out P${idx + 1}
-            </div>
-            <div class="text-center text-[9px] text-slate-500 truncate">
-              ${isDoc2 ? `Doc 2 · P${item.page}` : `Doc 1 · P${item.page}`}
-            </div>
-          `;
-
-          card.addEventListener('dragstart', (e) => {
-            dragSrcIndex = idx;
-            card.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-          });
-          card.addEventListener('dragend', () => {
-            card.classList.remove('dragging');
-            el.previewDoc1Strip.querySelectorAll('.drag-over-target').forEach((c) => c.classList.remove('drag-over-target'));
-          });
-          card.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            card.classList.add('drag-over-target');
-          });
-          card.addEventListener('dragleave', () => {
-            card.classList.remove('drag-over-target');
-          });
-          card.addEventListener('drop', (e) => {
-            e.preventDefault();
-            card.classList.remove('drag-over-target');
-            if (dragSrcIndex === null || dragSrcIndex === idx) return;
-
-            const updated = [...plan.finalDoc1Order];
-            const [moved] = updated.splice(dragSrcIndex, 1);
-            updated.splice(idx, 0, moved);
-            state.customDoc1Order = updated;
-            dragSrcIndex = null;
-            revokeOutputs();
-            updateValidationAndVisuals();
-          });
-
-          el.previewDoc1Strip.appendChild(card);
-        });
-      }
-
-      // Remaining Doc 2 Strip
-      if (state.doc2Count === 0) {
-        el.previewDoc2Count.textContent = 'Upload PDF 2 to preview';
-        el.previewDoc2Strip.innerHTML = '<span class="text-xs text-slate-400 italic">Waiting for Document 2...</span>';
-      } else {
-        const cutCount = state.cutFromDoc2 ? [...plan.usedDoc2Pages].filter((p) => p >= 1 && p <= state.doc2Count).length : 0;
-        const remainingCount = state.doc2Count - cutCount;
-        el.previewDoc2Count.textContent = `${remainingCount} remaining page${remainingCount === 1 ? '' : 's'} (was ${state.doc2Count})`;
-        el.previewDoc2Strip.innerHTML = '';
-
-        for (let p = 1; p <= state.doc2Count; p++) {
-          const isUsed = plan.usedDoc2Pages.has(p);
-          const isCut = isUsed && state.cutFromDoc2;
-          const thumb = state.doc2Thumbs[p - 1];
-
-          const card = document.createElement('div');
-          card.className = `flex-shrink-0 w-24 sm:w-28 rounded-xl border-2 p-1.5 bg-white ${
-            isCut
-              ? 'border-dashed border-rose-400 bg-rose-50/40 opacity-60'
-              : 'border-emerald-400 bg-emerald-50/20'
-          }`;
-          card.innerHTML = `
-            <div class="w-full aspect-[3/4] rounded-lg overflow-hidden bg-slate-100 border border-slate-200 mb-1.5">
-              ${thumb ? `<img src="${thumb}" class="w-full h-full object-contain ${isCut ? 'grayscale' : ''}" />` : ''}
-            </div>
-            <div class="text-center text-[10px] font-bold ${isCut ? 'text-rose-700 line-through' : 'text-emerald-700'}">
-              Doc 2 · P${p}
-            </div>
-            <div class="text-center text-[9px] text-slate-500">
-              ${isCut ? 'Cut out' : (isUsed ? 'Copied' : 'Kept')}
-            </div>
-          `;
-          el.previewDoc2Strip.appendChild(card);
-        }
-      }
-    }
-
-    function updateValidationAndVisuals() {
-      const plan = computePlan();
-
-      if (plan.errors.length > 0) {
-        el.validationList.innerHTML = plan.errors.map((e) => `<li>${e}</li>`).join('');
-        el.validationBox.classList.remove('hidden');
-      } else {
-        el.validationBox.classList.add('hidden');
-      }
-
-      el.processBtn.disabled = !(state.doc1Bytes && state.doc2Bytes && plan.errors.length === 0);
-
-      renderVisualGrids(plan);
-      renderPreviewStrips(plan);
-    }
-
-    function refreshAll() {
-      renderRules();
-      updateValidationAndVisuals();
-    }
-
-    // --- PDF Generation & Download ---
-    async function processPdfs() {
-      const plan = computePlan();
-      if (plan.errors.length > 0 || !state.doc1Bytes || !state.doc2Bytes) return;
-
-      el.processBtn.disabled = true;
-      const originalHtml = el.processBtn.innerHTML;
-      el.processBtn.textContent = 'Generating PDFs...';
-      revokeOutputs();
-
-      try {
-        const srcDoc1 = await PDFDocument.load(state.doc1Bytes);
-        const srcDoc2 = await PDFDocument.load(state.doc2Bytes);
-
-        // 1. Updated Document 1 (respects drag-and-drop customDoc1Order)
-        const outDoc1 = await PDFDocument.create();
-        for (const item of plan.finalDoc1Order) {
-          const src = item.source === 'doc2' ? srcDoc2 : srcDoc1;
-          const [copiedPage] = await outDoc1.copyPages(src, [item.page - 1]);
-          outDoc1.addPage(copiedPage);
-        }
-
-        const outDoc1Bytes = await outDoc1.save();
-        state.outDoc1BlobUrl = URL.createObjectURL(new Blob([outDoc1Bytes], { type: 'application/pdf' }));
-        el.downloadDoc1Btn.disabled = false;
-
-        // 2. Remaining Document 2
-        const remainingIndices2 = [];
-        for (let i = 0; i < state.doc2Count; i++) {
-          if (state.cutFromDoc2 && plan.usedDoc2Pages.has(i + 1)) continue;
-          remainingIndices2.push(i);
-        }
-
-        if (remainingIndices2.length > 0) {
-          const outDoc2 = await PDFDocument.create();
-          const copiedPages2 = await outDoc2.copyPages(srcDoc2, remainingIndices2);
-          copiedPages2.forEach((p) => outDoc2.addPage(p));
-          const outDoc2Bytes = await outDoc2.save();
-          state.outDoc2BlobUrl = URL.createObjectURL(new Blob([outDoc2Bytes], { type: 'application/pdf' }));
-          el.downloadDoc2Btn.disabled = false;
-          el.downloadBothBtn.disabled = false;
-          el.doc2EmptyNote.classList.add('hidden');
-        } else {
-          el.downloadDoc2Btn.disabled = true;
-          el.downloadBothBtn.disabled = false; // Still downloads Doc 1
-          el.doc2EmptyNote.classList.remove('hidden');
-        }
-
-        showBanner('Success! Your updated PDFs are ready to download below.', 'success');
-      } catch (err) {
-        console.error(err);
-        showBanner('An error occurred while generating the PDFs. Please try again.', 'error');
-      } finally {
-        el.processBtn.innerHTML = originalHtml;
-        el.processBtn.disabled = false;
-      }
-    }
-
-    function triggerDownload(url, filename) {
-      if (!url) return;
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-
-    // --- Event Listeners ---
-    setupDropZone(el.dropZone1, el.fileInput1, 1);
-    setupDropZone(el.dropZone2, el.fileInput2, 2);
-
-    el.loadSamplesBtn.addEventListener('click', handleLoadSamples);
-    el.closeBannerBtn.addEventListener('click', hideBanner);
-
-    el.modeCutBtn.addEventListener('click', () => {
-      state.cutFromDoc2 = true;
-      el.modeCutBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
-      el.modeCopyBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
-      revokeOutputs();
-      updateValidationAndVisuals();
-    });
-
-    el.modeCopyBtn.addEventListener('click', () => {
-      state.cutFromDoc2 = false;
-      el.modeCopyBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm transition';
-      el.modeCutBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition';
-      revokeOutputs();
-      updateValidationAndVisuals();
-    });
-
-    el.deleteOnlyInput.addEventListener('input', () => {
-      state.customDoc1Order = null;
-      revokeOutputs();
-      updateValidationAndVisuals();
-    });
-
-    el.addRuleBtn.addEventListener('click', () => {
-      state.rules.push({ id: state.nextRuleId++, doc1Page: '', doc2Page: '' });
-      state.customDoc1Order = null;
-      revokeOutputs();
-      refreshAll();
-    });
-
-    el.resetOrderBtn.addEventListener('click', () => {
-      state.customDoc1Order = null;
-      revokeOutputs();
-      updateValidationAndVisuals();
-    });
-
-    el.processBtn.addEventListener('click', processPdfs);
-
-    el.downloadDoc1Btn.addEventListener('click', () => {
-      triggerDownload(state.outDoc1BlobUrl, sanitizeFilename(el.outName1.value, 'document1_updated.pdf'));
-    });
-
-    el.downloadDoc2Btn.addEventListener('click', () => {
-      triggerDownload(state.outDoc2BlobUrl, sanitizeFilename(el.outName2.value, 'document2_remaining.pdf'));
-    });
-
-    el.downloadBothBtn.addEventListener('click', () => {
-      if (state.outDoc1BlobUrl) {
-        triggerDownload(state.outDoc1BlobUrl, sanitizeFilename(el.outName1.value, 'document1_updated.pdf'));
-      }
-      if (state.outDoc2BlobUrl) {
-        setTimeout(() => {
-          triggerDownload(state.outDoc2BlobUrl, sanitizeFilename(el.outName2.value, 'document2_remaining.pdf'));
-        }, 250);
-      }
-    });
-
-    el.resetAllBtn.addEventListener('click', () => {
-      state.doc1Bytes = null;
-      state.doc1Name = '';
-      state.doc1Count = 0;
-      state.doc1Thumbs = [];
-
-      state.doc2Bytes = null;
-      state.doc2Name = '';
-      state.doc2Count = 0;
-      state.doc2Thumbs = [];
-
-      state.cutFromDoc2 = true;
-      state.activeDoc1Target = null;
-      state.customDoc1Order = null;
-      state.rules = [
-        { id: state.nextRuleId++, doc1Page: '4', doc2Page: '3' },
-        { id: state.nextRuleId++, doc1Page: '7', doc2Page: '5' }
-      ];
-
-      el.fileInput1.value = '';
-      el.fileInput2.value = '';
-      el.doc1Label.textContent = 'Click to upload or drag & drop PDF 1';
-      el.doc2Label.textContent = 'Click to upload or drag & drop PDF 2';
-      el.doc1Badge.classList.add('hidden');
-      el.doc2Badge.classList.add('hidden');
-      el.visualPickerSection.classList.add('hidden');
-      el.deleteOnlyInput.value = '';
-      el.outName1.value = 'document1_updated.pdf';
-      el.outName2.value = 'document2_remaining.pdf';
-      el.modeCutBtn.click();
-      revokeOutputs();
-      hideBanner();
-      refreshAll();
-    });
-
-    // Initial render
-    refreshAll();
-  </script>
-</body>
-</html>
