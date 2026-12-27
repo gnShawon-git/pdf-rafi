@@ -1,0 +1,18 @@
+{
+  "name": "pdf-rafi - PDF Page Swapper",
+  "short_name": "pdf-rafi",
+  "description": "Cut, delete, and swap individual pages between two PDFs directly in your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M160 120h128l64 64v208H160z' fill='white'/%3E%3Cpath d='M288 120v64h64' fill='%23c7d2fe'/%3E%3Cpath d='M204 280h104m0 0-32-32m32 32-32 32M308 336H204m0 0 32-32m-32 32 32 32' stroke='%234f46e5' stroke-width='28' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
